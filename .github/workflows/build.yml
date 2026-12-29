@@ -35,7 +35,10 @@ jobs:
             chmod +x gradlew
             ./gradlew --no-daemon build
           else
-            BUILD_FILE="$(find source -type f \\( -name build.gradle -o -name build.gradle.kts \\) -print -quit)"
+            BUILD_FILE="$(find source -type f -name build.gradle -print -quit)"
+            if [ -z "$BUILD_FILE" ]; then
+              BUILD_FILE="$(find source -type f -name build.gradle.kts -print -quit)"
+            fi
             if [ -z "$BUILD_FILE" ]; then
               echo "Gradle build file was not found in the archive."
               exit 1
@@ -49,9 +52,7 @@ jobs:
         if: success()
         run: |
           mkdir -p output
-          find source -type f -path '*/build/libs/*.jar' \\
-            ! -name '*-sources.jar' ! -name '*-javadoc.jar' \\
-            -exec cp {} output/ \\;
+          find source -type f -path '*/build/libs/*.jar' -not -name '*-sources.jar' -not -name '*-javadoc.jar' -exec cp {} output/ ';'
           ls -lah output
           test -n "$(find output -maxdepth 1 -name '*.jar' -print -quit)"
 
