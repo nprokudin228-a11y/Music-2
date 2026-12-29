@@ -1,3 +1,4 @@
+ # Fresh build trigger
 name: Build Music Box mod
 
 on:
